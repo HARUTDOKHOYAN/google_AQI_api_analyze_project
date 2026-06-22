@@ -1,0 +1,755 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "description": "Fetches Google Maps Platform data and persists it per user. Auth is delegated to auth-service via token introspection.",
+        "title": "AirCase API Service",
+        "contact": {
+            "name": "API Support",
+            "email": "harutyun.dokhoyan@picsart.com"
+        },
+        "license": {
+            "name": "MIT"
+        },
+        "version": "1.0"
+    },
+    "host": "localhost:8082",
+    "basePath": "/",
+    "paths": {
+        "/api/v1/ingest/air-quality": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Fetches current air quality at (lat, lon) from the Google Air Quality API and stores it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ingest"
+                ],
+                "summary": "Ingest air quality",
+                "parameters": [
+                    {
+                        "type": "number",
+                        "description": "Latitude",
+                        "name": "lat",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "number",
+                        "description": "Longitude",
+                        "name": "lon",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_aircase_api-service_internal_model.AirQuality"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "Bad Gateway",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ingest/environmental": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Fetches nearby land-use counts and proximity metrics (Places/Aggregate/Street View) at (lat, lon) and stores them.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ingest"
+                ],
+                "summary": "Ingest environmental context",
+                "parameters": [
+                    {
+                        "type": "number",
+                        "description": "Latitude",
+                        "name": "lat",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "number",
+                        "description": "Longitude",
+                        "name": "lon",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_aircase_api-service_internal_model.EnvironmentalContext"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "Bad Gateway",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ingest/location": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Validates an address (Address Validation API), resolves a position, and stores a location record.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ingest"
+                ],
+                "summary": "Ingest location",
+                "parameters": [
+                    {
+                        "description": "Address lines and optional device GPS",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_handler.locationRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_aircase_api-service_internal_model.Location"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "Bad Gateway",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ingest/route": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Computes a route (Routes API) between origin and destination and stores it, with derived metrics.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ingest"
+                ],
+                "summary": "Ingest route",
+                "parameters": [
+                    {
+                        "type": "number",
+                        "description": "Origin latitude",
+                        "name": "origin_lat",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "number",
+                        "description": "Origin longitude",
+                        "name": "origin_lon",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "number",
+                        "description": "Destination latitude",
+                        "name": "dest_lat",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "number",
+                        "description": "Destination longitude",
+                        "name": "dest_lon",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_aircase_api-service_internal_model.Route"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "Bad Gateway",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ingest/weather": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Fetches current weather at (lat, lon) from the Google Weather API and stores it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ingest"
+                ],
+                "summary": "Ingest weather",
+                "parameters": [
+                    {
+                        "type": "number",
+                        "description": "Latitude",
+                        "name": "lat",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "number",
+                        "description": "Longitude",
+                        "name": "lon",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_aircase_api-service_internal_model.Weather"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "Bad Gateway",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ping": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Example protected endpoint that responds with \"pong\". Requires a Bearer JWT.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "example"
+                ],
+                "summary": "Ping",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "description": "Returns the service status, used for liveness/readiness probes.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "system"
+                ],
+                "summary": "Health check",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "github_com_aircase_api-service_internal_model.AirQuality": {
+            "type": "object",
+            "properties": {
+                "aq_category": {
+                    "description": "category / color code",
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "local_aqi": {
+                    "description": "national index value",
+                    "type": "integer"
+                },
+                "no2": {
+                    "description": "ppb / µg/m³",
+                    "type": "number"
+                },
+                "pm10": {
+                    "description": "µg/m³",
+                    "type": "number"
+                },
+                "pm2_5": {
+                    "description": "µg/m³",
+                    "type": "number"
+                },
+                "position": {
+                    "description": "GeoJSON Point [lon, lat]",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_aircase_api-service_internal_model.GeoJSONPoint"
+                        }
+                    ]
+                },
+                "universal_aqi": {
+                    "description": "0–100 index",
+                    "type": "integer"
+                },
+                "user_id": {
+                    "description": "owning user",
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_aircase_api-service_internal_model.EnvironmentalContext": {
+            "type": "object",
+            "properties": {
+                "commercial_density": {
+                    "description": "count/radius",
+                    "type": "number"
+                },
+                "construction_sites": {
+                    "description": "count",
+                    "type": "integer"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "forest_features": {
+                    "description": "count",
+                    "type": "integer"
+                },
+                "gas_stations": {
+                    "description": "count",
+                    "type": "integer"
+                },
+                "green_to_grey_ratio": {
+                    "description": "ratio (0–1)",
+                    "type": "number"
+                },
+                "green_zone_proximity": {
+                    "description": "meters",
+                    "type": "number"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "industrial_sites": {
+                    "description": "count",
+                    "type": "integer"
+                },
+                "major_road_pois": {
+                    "description": "count",
+                    "type": "integer"
+                },
+                "parks_nearby": {
+                    "description": "count",
+                    "type": "integer"
+                },
+                "poi_density": {
+                    "description": "count/radius",
+                    "type": "number"
+                },
+                "pollution_source_proximity": {
+                    "description": "meters",
+                    "type": "number"
+                },
+                "position": {
+                    "description": "GeoJSON Point [lon, lat]",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_aircase_api-service_internal_model.GeoJSONPoint"
+                        }
+                    ]
+                },
+                "street_view_context": {
+                    "description": "visual tags",
+                    "type": "string"
+                },
+                "user_id": {
+                    "description": "owning user",
+                    "type": "string"
+                },
+                "water_bodies": {
+                    "description": "count",
+                    "type": "integer"
+                }
+            }
+        },
+        "github_com_aircase_api-service_internal_model.GeoJSONPoint": {
+            "type": "object",
+            "properties": {
+                "coordinates": {
+                    "description": "[lon, lat]",
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_aircase_api-service_internal_model.Location": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "geolocation_fallback": {
+                    "description": "lat,lng (WiFi/cell)",
+                    "type": "string"
+                },
+                "gps_lat": {
+                    "description": "degrees",
+                    "type": "number"
+                },
+                "gps_lng": {
+                    "description": "degrees",
+                    "type": "number"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "position": {
+                    "description": "GeoJSON Point [lon, lat]",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_aircase_api-service_internal_model.GeoJSONPoint"
+                        }
+                    ]
+                },
+                "user_id": {
+                    "description": "owning user",
+                    "type": "string"
+                },
+                "validated_address": {
+                    "description": "text address",
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_aircase_api-service_internal_model.Route": {
+            "type": "object",
+            "properties": {
+                "alternative_routes": {
+                    "description": "encoded polyline list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "congestion_ratio": {
+                    "description": "ratio",
+                    "type": "number"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "distance": {
+                    "description": "meters",
+                    "type": "number"
+                },
+                "duration": {
+                    "description": "seconds",
+                    "type": "number"
+                },
+                "duration_in_traffic": {
+                    "description": "seconds",
+                    "type": "number"
+                },
+                "eco_friendly_route": {
+                    "description": "encoded polyline",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "position": {
+                    "description": "GeoJSON Point [lon, lat]",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_aircase_api-service_internal_model.GeoJSONPoint"
+                        }
+                    ]
+                },
+                "posted_speed_limit": {
+                    "description": "km/h",
+                    "type": "integer"
+                },
+                "road_class": {
+                    "description": "classification",
+                    "type": "string"
+                },
+                "road_proximity": {
+                    "description": "meters",
+                    "type": "number"
+                },
+                "route_clean_score": {
+                    "description": "score (0–100)",
+                    "type": "number"
+                },
+                "route_exposure_integral": {
+                    "description": "AQ × time",
+                    "type": "number"
+                },
+                "route_polylines": {
+                    "description": "encoded polyline",
+                    "type": "string"
+                },
+                "user_id": {
+                    "description": "owning user",
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_aircase_api-service_internal_model.Weather": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "humidity": {
+                    "description": "%",
+                    "type": "number"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "position": {
+                    "description": "GeoJSON Point [lon, lat]",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_aircase_api-service_internal_model.GeoJSONPoint"
+                        }
+                    ]
+                },
+                "rain_scrub_flag": {
+                    "description": "true = rain scrubbing active",
+                    "type": "boolean"
+                },
+                "user_id": {
+                    "description": "owning user",
+                    "type": "string"
+                },
+                "wind_direction": {
+                    "description": "degrees",
+                    "type": "number"
+                },
+                "wind_gust": {
+                    "description": "m/s",
+                    "type": "number"
+                },
+                "wind_speed": {
+                    "description": "m/s",
+                    "type": "number"
+                }
+            }
+        },
+        "internal_handler.locationRequest": {
+            "type": "object",
+            "required": [
+                "address_lines"
+            ],
+            "properties": {
+                "address_lines": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "gps_lat": {
+                    "type": "number"
+                },
+                "gps_lon": {
+                    "type": "number"
+                }
+            }
+        }
+    },
+    "securityDefinitions": {
+        "BearerAuth": {
+            "description": "Type \"Bearer\" followed by a space and your JWT, e.g. \"Bearer eyJhbGci...\".",
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
+        }
+    }
+}
